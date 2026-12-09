@@ -677,7 +677,8 @@ const PERM = {
 const can = (action, role=me().role) => role && (PERM[action]||'').split(' ').includes(role);
 
 /* ===== State ===== */
-const KEY = 'jbe-portal-v15';
+const DEFAULT_RELAY = 'https://script.google.com/macros/s/AKfycbyxY_bbEAu3U3OdlBSdGqpf2jZqgGGftVpUVlfQTcwQlMWKLVbitneZB_UHRMP2DB3f/exec';
+const KEY = 'jbe-portal-v16';
 let S = null;
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} if(typeof schedulePersist==='function') schedulePersist(); }
 function load(){ try{ const j=localStorage.getItem(KEY); if(j) return JSON.parse(j);}catch(e){} return null; }
@@ -697,7 +698,21 @@ function notify(roles, o, text){ S.notifications.unshift({id:uid(), roles, order
 const repEmail = o => (o.repId?S.users.find(u=>u.id===o.repId)?.email:null) || (o.submittedBy?.type==='rep'?o.submittedBy.email:'') || '';
 const repName = o => (o.repId?S.users.find(u=>u.id===o.repId)?.name:null) || (o.submittedBy?.type==='rep'?o.submittedBy.name:'') || '—';
 const emailRep = (o, template, subject, body) => email(o, repEmail(o), template, subject, body);
-function email(o, to, template, subject, body){ if(!to) return; S.emails.unshift({id:uid(), orderId:o?.id, to, template, subject, body, at:now(), status:'Not sent — preview mode'}); }
+function email(o, to, template, subject, body){ if(!to) return;
+  /* Customers are never emailed directly: anything addressed to the client goes to the sales rep, who shares the link. */
+  if(o && o.customer?.email && String(to).toLowerCase()===String(o.customer.email).toLowerCase()){ const r=repEmail(o); if(!r) return; to=r; body=(body||'')+' (Forward or share this with your client.)'; }
+  if(S.emails.some(e=>e.orderId===o?.id&&e.to===to&&e.template===template&&e.subject===subject&&Date.now()-new Date(e.at).getTime()<3000)) return; const em={id:uid(), orderId:o?.id, from:S.settings.emailFrom||'production@jbeconcepts.com', to, template, subject, body, at:now(), status:'Not sent — preview mode'}; S.emails.unshift(em);
+  if(S.settings.mailRelayUrl && S.settings.mailSecret){ em.status='Sending…'; setTimeout(()=>relaySend(em),60); } }
+/* Real sending goes through the company's own mail account via a small Google Apps Script relay (see the setup notes). Status only says "Sent" when the relay confirms it. */
+async function relaySend(em){
+  const o=orderById(em.orderId); const t=(em.token&&S.tokens.find(x=>x.token===em.token))||null; const link=t?(location.href.split('#')[0]+'#/c/'+t.token):'';
+  const html=`<div style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#111;max-width:560px"><p style="font-size:12px;letter-spacing:.12em;color:#1F5FBF;margin:0 0 4px">${esc(o?.ref||'JBE CONCEPTS')}</p><h2 style="margin:0 0 14px">${esc(em.subject)}</h2><p>${esc(em.body||TEMPLATES[em.template]||'')}</p>${link?`<p style="margin:22px 0"><a href="${link}" style="background:#1F5FBF;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;display:inline-block">Open secure link</a></p><p style="font-size:12px;color:#666">Or copy this link: ${link}<br>Share it with your client. It expires on ${fmtD(t.expires)}.</p>`:''}<p>Kind regards,<br><b>JBE Concepts Production</b></p></div>`;
+  try{
+    const r=await fetch(S.settings.mailRelayUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({secret:S.settings.mailSecret,to:em.to,subject:em.subject,html,text:(em.body||'')+(link?'\n\n'+link:'')})});
+    const j=await r.json(); em.status=j.ok?'Sent':'Failed — '+(j.error||'relay refused'); if(j.ok) em.sentAt=now();
+  }catch(e){ em.status='Failed — could not reach the mail relay'; }
+  save();
+}
 
 /* Customer secure links (revocable, expiring). */
 function issueToken(o, purpose, days=14){
@@ -917,7 +932,7 @@ function seed(){
   const suppliers = [], customers = [];
   const settings = {vat:15, depositPct:50, quoteDays:30, reminderDays:2, leadTimes:{uniforms:15,glassware:14,crockery:21,woodworks:18,steelworks:25,linen:15,packaging:10},
     terms:'1. Quotation valid for 30 days from issue.\n2. A 50% deposit is required before production commences unless approved account terms apply.\n3. Lead times begin once artwork is signed off and the deposit is cleared.\n4. Branding colours are matched as closely as the substrate allows; digital colours are not exact physical matches.\n5. Customised items cannot be returned unless defective.\n6. Delivery within Cape Town metro included where stated; other areas quoted separately.',
-    recipients:{admin:'',accounts:'',dispatch:''},
+    recipients:{admin:'',accounts:'',dispatch:''}, emailFrom:'production@jbeconcepts.com', mailRelayUrl:'', mailSecret:'',
     retentionYears:5};
   S = {v:1, session:null, users, suppliers, customers, settings, orders:[], notifications:[], emails:[], tokens:[], drafts:[], seq:{PR:0,QT:0}, catImages:{}};
 
@@ -1415,11 +1430,11 @@ function tArtwork(o){
   ${o.products.map(p=>{const vs=o.artwork.filter(a=>a.productId===p.id);return sec(`${esc(prodName(p))} <span class="xs muted" style="font-weight:400">· ${CATS[p.cat].short}</span>`,
    (vs.length?`<div class="col" style="gap:14px">${vs.slice().reverse().map(a=>awCard(o,a)).join('')}</div>`:`<div class="empty">No mock-ups yet for this product.</div>`),
    can('artwork_edit')?`<button class="btn sm" data-a="genMock" data-id="${p.id}">Generate mock-up</button><button class="btn sm pri" data-a="upMock" data-id="${p.id}">${ico(I.up)}Upload mock-up version</button>`:'')}).join('')}
-  ${can('artwork_send')&&o.artwork.some(a=>a.status==='draft')?`<div class="card" style="padding:18px 20px;display:flex;align-items:center;gap:14px"><div style="flex:1"><b>Ready to send?</b><div class="small muted">The draft mock-ups are emailed to ${esc(o.customer.contact)} to approve or request changes. Once approved, the sign-off sheet is issued automatically.</div></div><button class="btn pri lg" data-a="sendSignoff">${ico(I.send)}Email artwork to client for approval</button></div>`:''}`;
+  ${can('artwork_send')&&o.artwork.some(a=>a.status==='draft')?`<div class="card" style="padding:18px 20px;display:flex;align-items:center;gap:14px"><div style="flex:1"><b>Ready to send?</b><div class="small muted">The draft mock-ups are emailed to the sales rep to share with the client, who can approve or request changes. Once approved, the sign-off sheet is issued automatically.</div></div><button class="btn pri lg" data-a="sendSignoff">${ico(I.send)}Email artwork to client for approval</button></div>`:''}`;
 }
 function awCard(o,a){
   const st={draft:['Draft','c-grey'],sent:['Sent to customer','c-lilac'],approved:['Final Approved Version','c-green'],changes:['Changes requested','c-red'],superseded:['Superseded','c-grey']}[a.status];
-  return `<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;${a.status==='superseded'?'opacity:.6':''}"><div class="row" style="padding:10px 14px;background:#FAFAFA;border-bottom:1px solid var(--line)"><b>Version ${a.version}</b><span class="chip ${st[1]}">${st[0]}</span>${a.status==='approved'?ico(I.lock):''}<span class="sp"></span><span class="xs muted">${esc(a.designer)} · ${fmtD(a.date)}</span></div>
+  return `<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;${a.status==='superseded'?'opacity:.6':''}"><div class="row" style="padding:10px 14px;background:#FAFAFA;border-bottom:1px solid var(--line)"><b>Version ${a.version}</b><span class="chip ${st[1]}">${st[0]}</span>${a.status==='approved'?ico(I.lock):''}<span class="sp"></span><span class="xs muted">${esc(a.designer)} · ${fmtD(a.date)}</span>${can('artwork_edit')&&a.status!=='approved'?`<button class="btn sm ghost danger" data-a="delArt" data-id="${a.id}">Delete version</button>`:''}</div>
    <div class="row top" style="padding:14px;gap:16px;flex-wrap:wrap"><div class="row" style="gap:8px;flex-wrap:wrap">${a.views.map(v=>`<div style="width:150px"><div style="aspect-ratio:5/4;border-radius:8px;overflow:hidden;background:#F4F4F4;cursor:zoom-in" data-a="zoomAw" data-id="${a.id}" data-v="${esc(v.name)}">${awImg(v,o)}</div><div class="xs muted" style="margin-top:4px;text-align:center">${esc(v.name)}</div></div>`).join('')}</div>
    <div style="flex:1;min-width:200px" class="small"><dl class="kv" style="grid-template-columns:110px 1fr"><dt>Placement</dt><dd>${esc(a.placement||'—')}</dd><dt>Dimensions</dt><dd>${esc(/\d/.test(a.dims||'')?a.dims:'—')}</dd><dt>Notes</dt><dd>${esc(a.notes||'—')}</dd></dl>
    ${a.comments.map(c=>`<div class="note ${c.by.includes('customer')?'lil':'info'}" style="margin-top:8px"><div><b>${esc(c.by)}</b> · <span class="xs">${fmtDT(c.at)}</span><br>${esc(c.text)}</div></div>`).join('')}</div></div></div>`;
@@ -1518,7 +1533,7 @@ function tActivity(o){
   const em=S.emails.filter(e=>e.orderId===o.id);
   return `${sec('Status history',`<div class="twrap"><table class="t"><tr><th>When</th><th>From</th><th>To</th><th>By</th><th>Note</th></tr>${o.history.map(h=>`<tr><td class="small">${fmtDT(h.at)}</td><td>${h.from?chip(h.from):'—'}</td><td>${chip(h.to)}</td><td class="small">${esc(h.by)}</td><td class="small muted">${esc(h.note||'')}</td></tr>`).join('')}</table></div>`)}
   <div class="grid g2">${sec('Audit log',`<div class="feed">${o.activity.map(a=>`<div><span class="dt"></span><div class="small">${esc(a.text)}<div class="xs muted">${esc(a.by)} · ${fmtDT(a.at)}</div></div></div>`).join('')}</div>`)}
-  ${sec('Email delivery history',`<div class="note warn" style="margin-bottom:10px">Preview mode — emails are logged, not sent.</div>${em.map(e=>`<div class="cl"><div style="flex:1"><div class="small">${esc(e.subject)}</div><div class="xs muted">${esc(e.to)} · ${fmtDT(e.at)} · ${esc(e.status)}</div></div><button class="btn sm ghost" data-a="viewEmail" data-id="${e.id}">${ico(I.eye)}</button></div>`).join('')||'<div class="muted small">No emails</div>'}`)}</div>`;
+  ${sec('Email delivery history',`<div class="note warn" style="margin-bottom:10px">${S.settings.mailRelayUrl&&S.settings.mailSecret?`Emails send from ${esc(S.settings.emailFrom)} through the mail relay. “Sent” means the relay confirmed it.`:'Preview mode — emails are logged, not sent. Set up the mail relay in Settings → Notifications & emails.'}</div>${em.map(e=>`<div class="cl"><div style="flex:1"><div class="small">${esc(e.subject)}</div><div class="xs muted">${esc(e.to)} · ${fmtDT(e.at)} · ${esc(e.status)}</div></div><button class="btn sm ghost" data-a="viewEmail" data-id="${e.id}">${ico(I.eye)}</button></div>`).join('')||'<div class="muted small">No emails</div>'}`)}</div>`;
 }
 
 /* ===== Customer-facing pages (secure link, no account) ===== */
@@ -1611,7 +1626,7 @@ function emailHtml(e){
   <div style="padding:26px 28px;font-size:14px;line-height:1.6"><div class="xs up" style="color:var(--taupe);letter-spacing:.16em">${esc(o?.ref||'JBE Concepts')}</div><h2 style="margin:6px 0 14px">${esc(e.subject)}</h2><p>Dear ${esc(e.to.includes('jbeconcepts')?'team':o?.customer.contact||'customer')},</p><p>${esc(e.body||TEMPLATES[e.template]||'')}.</p>
   ${link&&(e.token||!e.to.includes('jbeconcepts'))?`<p style="text-align:center;margin:22px 0"><button class="btn pri lg" data-a="openLinkTok" data-t="${link.token}">Open secure link</button></p><p class="xs muted">This secure link is unique to you, expires on ${fmtD(link.expires)} and can be revoked by JBE Concepts.</p>`:''}
   <p>Kind regards,<br><b>JBE Concepts</b></p></div><div style="background:#F6F6F6;padding:14px;text-align:center" class="xs muted">JBE Concepts · Cape Town, South Africa · You are receiving this because of an active order.</div></div></div>
-  <div class="note warn" style="margin-top:12px">Status: ${esc(e.status)}. To: ${esc(e.to)} · ${fmtDT(e.at)}</div>`;
+  <div class="note warn" style="margin-top:12px">Status: ${esc(e.status)}. From: ${esc(e.from||S.settings.emailFrom||'production@jbeconcepts.com')} · To: ${esc(e.to)} · ${fmtDT(e.at)}</div>`;
 }
 
 /* ===== Signature pad ===== */
@@ -1634,6 +1649,7 @@ function vSettings(){
       <div class="grid g4" style="margin-top:14px;align-items:end"><label class="f">Full name<input class="inp" id="nuName"></label><label class="f">Email<input class="inp" id="nuEmail" type="email"></label><label class="f">Role<select class="inp" id="nuRole">${Object.entries(ROLES).map(([k,r])=>`<option value="${k}">${r.label}</option>`).join('')}</select></label><button class="btn pri" data-a="addUser">${ico(I.plus)}Add staff member</button></div>
       <div class="divider"></div><div class="small b" style="margin-bottom:8px">Navigation visible per role</div><table class="t"><tr><th>Role</th><th>Sections</th></tr>${Object.entries(ROLES).map(([k,r])=>`<tr><td class="small b">${r.label}</td><td class="xs muted">${navFor(k).map(n=>n[1]).join(' · ')}</td></tr>`).join('')}</table>`),
     notifications:()=>`<div class="grid g2">${sec('Recipients & reminders',`<div class="col">${Object.entries(st.recipients).map(([k,v])=>`<label class="f">${k[0].toUpperCase()+k.slice(1)} notification address<input class="inp" data-set="recipients.${k}" value="${esc(v)}"></label>`).join('')}<label class="f">Outstanding approval reminders every (days)<input class="inp" type="number" data-set="reminderDays" value="${st.reminderDays}"></label><button class="btn" data-a="runReminders">Run reminder check now</button></div>`)}
+      ${sec('Email sending',`<div class="col"><label class="f">Sent from<input class="inp" data-set="emailFrom" value="${esc(st.emailFrom||'production@jbeconcepts.com')}" readonly><span class="hint">All portal emails go from this address to the sales rep selected on the request.</span></label><label class="f">Mail relay web app URL<input class="inp" data-set="mailRelayUrl" value="${esc(st.mailRelayUrl||'')}" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="f">Relay secret<input class="inp" type="password" data-set="mailSecret" value="${esc(st.mailSecret||'')}" placeholder="The secret you set in the relay script" autocomplete="off"></label><div class="row wrap"><input class="inp" id="testTo" style="max-width:260px" placeholder="Send a test email to…"><button class="btn" data-a="testMail">Send test email</button></div><div class="note ${st.mailRelayUrl&&st.mailSecret?'info':'warn'}">${st.mailRelayUrl&&st.mailSecret?'Relay configured. Emails show “Sent” only when the relay confirms it.':'No relay set up — emails are only logged, not sent.'}</div></div>`)}
       ${sec('Email templates',`<div class="col" style="gap:8px">${Object.entries(TEMPLATES).map(([k,v])=>`<label class="f xs">${k.replace(/_/g,' ')}<input class="inp" data-tpl="${k}" value="${esc(v)}"></label>`).join('')}</div>`)}</div>`,
     categories:()=>sec('Product category imagery',`<div class="note info" style="margin-bottom:14px">Upload your own product photography for each category card. Until then, the portal uses built-in illustrations.</div><div class="grid g4">${Object.entries(CATS).map(([k,c])=>`<div><div style="aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#F2F2F2">${catImg(k)}</div><div class="small b" style="margin:8px 0">${c.label}</div><label class="btn sm">${ico(I.up)}Upload photo<input type="file" hidden accept=".png,.jpg,.jpeg" data-a2="catImg" data-k="${k}"></label>${S.catImages[k]?`<button class="btn sm ghost" data-a="catImgClear" data-k="${k}">Reset</button>`:''}</div>`).join('')}</div>`),
     data:()=>`<div class="grid g2">${sec('Demonstration data',`<p class="small">${S.orders.filter(o=>o.demo).length} demo orders, ${S.customers.filter(c=>c.demo).length} demo customers and ${S.suppliers.filter(c=>c.demo).length} demo suppliers are loaded. All are clearly labelled “(Demo)”.</p><div class="row wrap"><button class="btn danger" data-a="purgeDemo">${ico(I.trash)}Remove demo data</button><button class="btn" data-a="resetAll">Reset preview to demo state</button></div><div class="xs muted" style="margin-top:10px">In the live system, demo rows carry <span class="mono">is_demo = true</span> and are removed with one SQL function before go-live.</div>`)}
@@ -1754,7 +1770,7 @@ function invalidateIfChanged(o, before){
 }
 
 Object.assign(A,{
-  nav:el=>{ UI.f={}; go(el.dataset.v==='new'?'new':el.dataset.v,{draftId:el.dataset.v==='new'?null:UI.draftId,skipDrafts:false}); },
+  nav:el=>{ if(el.dataset.v==='new') return A.toFront(); UI.f={}; go(el.dataset.v==='new'?'new':el.dataset.v,{draftId:el.dataset.v==='new'?null:UI.draftId,skipDrafts:false}); },
   burger:()=>document.querySelector('.side').classList.toggle('open'),
   logout:()=>{ S.session=null; save(); UI.view='front'; render(); },
   quick:el=>login(el.dataset.id),
@@ -1793,6 +1809,8 @@ Object.assign(A,{
   resetAll:()=>{ const sess=S.session; seed(); S.session=sess; save(); closeModal(); go('dashboard'); toast('Portal cleared'); },
   viewImg:el=>modal('Image',`<img src="${el.dataset.u}" style="width:100%;border-radius:8px">`,'',true),
   dlFile:el=>{ const all=[]; const walk=x=>{ if(!x||typeof x!=='object') return; if(x.id===el.dataset.id&&x.name) all.push(x); Object.values(x).forEach(walk); }; walk(S.orders); walk(S.drafts); const f=all[0]; const b=BLOBS[el.dataset.id]; if(!b) return toast('In the preview, files are kept only for the session that uploaded them. The live system serves them from private storage via signed URLs.','warn'); download(f?.name||b.name,b); },
+  delArt:el=>{ if(!can('artwork_edit')) return; const o=cur(); const a=o.artwork.find(x=>x.id===el.dataset.id); if(!a||a.status==='approved') return toast('An approved version is locked and cannot be deleted','err'); if(!confirm(`Delete artwork version ${a.version}? This cannot be undone.`)) return;
+    o.artwork=o.artwork.filter(x=>x.id!==a.id); S.tokens.filter(t=>t.orderId===o.id&&t.purpose==='artwork'&&!t.revoked&&!o.artwork.some(x=>['sent'].includes(x.status))).forEach(t=>t.revoked=now()); log(o,`Artwork version ${a.version} deleted`); save(); render(); toast('Version deleted'); },
   zoomAw:el=>{ const o=orderById(S.tokens.find(t=>t.token===UI.cust)?.orderId)||cur(); const a=o.artwork.find(x=>x.id===el.dataset.id); const v=a.views.find(x=>x.name===el.dataset.v)||a.views[0]; modal(`${esc(prodName(o.products.find(p=>p.id===a.productId)))} — v${a.version} · ${esc(v.name)}`,`<div style="background:#F4F4F4;border-radius:10px;overflow:hidden;aspect-ratio:5/4">${awImg(v,o)}</div>`,'',true); },
 
   /* ---- wizard ---- */
@@ -1827,6 +1845,7 @@ Object.assign(A,{
   startReview:()=>{ const r=setStatus(cur(),'under_review','Review started'); if(!r.ok) return blockers(r.errors); render(); },
   requestInfo:()=>{ const o=cur(),t=val('infoTxt'); if(!t) return toast('Describe the missing information','err'); o.infoRequests.push({id:uid(),text:t,by:me().name,at:now(),resolved:false}); log(o,'Additional information requested: '+t); notify(['sales'],o,`${o.ref}: more information needed — ${t}`); email(o,repEmail(o),'info_required',`Additional information required — ${o.ref}`,t); save(); render(); toast('Request sent to the sales representative'); },
   resolveInfo:el=>{ const o=cur(); const r=o.infoRequests.find(x=>x.id===el.dataset.id); r.resolved=true; log(o,'Information request resolved: '+r.text); save(); render(); },
+  testMail:()=>{ const to=val('testTo'); if(!/^\S+@\S+\.\S+$/.test(to)) return toast('Enter an email address for the test','err'); if(!(S.settings.mailRelayUrl&&S.settings.mailSecret)) return toast('Set the relay URL and secret first','err'); email(null,to,'test','JBE portal test email','This is a test email from the JBE Production Portal.'); toast('Test email queued — check Email delivery history'); setTimeout(()=>{ toast(S.emails[0].status==='Sent'?'Test email sent':S.emails[0].status, S.emails[0].status==='Sent'?undefined:'err'); },2500); },
   delOrder:el=>{ if(!can('delete')) return toast('Only administrators can delete orders','err'); const o=orderById(el?.dataset?.id)||cur(); if(!o) return;
     if(!confirm(`Delete ${o.ref} — ${o.customer.name}?\n\nThis permanently removes the order, its quotes, artwork, sign-off, payments, links and emails. It cannot be undone.`)) return;
     S.orders=S.orders.filter(x=>x.id!==o.id); S.tokens=S.tokens.filter(t=>t.orderId!==o.id); S.notifications=S.notifications.filter(n=>n.orderId!==o.id); S.emails=S.emails.filter(e=>e.orderId!==o.id);
@@ -2016,7 +2035,7 @@ function frontDraft(){
   UI.draftId=d.id; return d;
 }
 function vFront(){
-  const top=`<div class="ch" style="background:#0B0B0B;color:#fff"><div style="max-width:1040px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:16px"><img src="${LOGO}" alt="JBE Concepts" style="height:70px"><span class="sp"></span><div style="text-align:right"><div class="xs up" style="color:var(--taupe)">Production request</div><div class="small" style="color:#cfcac1">Branded hospitality products</div></div><button class="btn sm" data-a="toStaff" style="margin-left:10px">${ico(I.lock)}Staff login</button></div></div>`;
+  const top=`<div class="ch" style="background:#0B0B0B;color:#fff"><div style="max-width:1040px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:16px"><img src="${LOGO}" alt="JBE Concepts" style="height:70px"><span class="sp"></span><div style="text-align:right"><div class="xs up" style="color:var(--taupe)">Production request</div><div class="small" style="color:#cfcac1">Branded hospitality products</div></div><button class="btn sm" data-a="toStaff" style="margin-left:10px">${ico(I.lock)}${S.session?"Back to portal":"Staff login"}</button></div></div>`;
   if(UI.view==='front-done'){ const o=orderById(UI.doneId);
     return `${top}<div style="max-width:720px;margin:0 auto;padding:48px 20px"><div class="card"><div class="bd" style="text-align:center;padding:48px 28px"><div style="width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:var(--st-green-bg);color:var(--st-green);font-size:24px">✓</div>
     <div class="xs up muted">Request received</div><h1 style="margin:6px 0">${esc(o?.ref||'')}</h1><p class="muted">Production has been notified and will prepare the artwork. The client receives the artwork proof by email to approve or request changes, followed by the production sign-off sheet.</p>
@@ -2180,7 +2199,7 @@ Object.assign(A,{
 
 /* ---- Boot ---- */
 (function boot(){
-  const raw=load(); if(raw){ S=JSON.parse(JSON.stringify(raw),(k,v)=>k==='url'&&typeof v==='string'&&v.startsWith('blob:')?null:v); } else seed();
+  const raw=load(); if(raw){ S=JSON.parse(JSON.stringify(raw),(k,v)=>k==='url'&&typeof v==='string'&&v.startsWith('blob:')?null:v); } else seed(); if(!S.settings.mailRelayUrl) S.settings.mailRelayUrl=DEFAULT_RELAY;
   if(S.templates) Object.assign(TEMPLATES,S.templates);
   UI.view=S.session?'dashboard':'front'; if(location.hash.startsWith('#/c/')) routeHash(); else render();
   window.addEventListener('hashchange',routeHash);
