@@ -35,7 +35,7 @@ a{color:inherit}button{font-family:inherit}input,select,textarea{font-family:inh
 .side .me .n{color:#fff;font-size:12.5px;font-weight:500}.side .me .r{font-size:11px;color:#8d8880}
 .side .me button{margin-left:auto;background:none;border:1px solid #2b2b2b;color:#bbb;border-radius:6px;padding:5px 8px;font-size:11px;cursor:pointer}
 .main{margin-left:248px;flex:1;min-width:0;display:flex;flex-direction:column}
-.top{height:62px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 28px;position:sticky;top:0;z-index:20}
+.top:not(.row){height:62px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 28px;position:sticky;top:0;z-index:20}
 .top .search{flex:1;max-width:460px;position:relative}
 .top .search input{width:100%;border:1px solid var(--line);background:var(--ivory);border-radius:8px;padding:9px 12px 9px 34px}
 .top .search svg{position:absolute;left:11px;top:10px;width:15px;height:15px;stroke:var(--slate);fill:none;stroke-width:1.8}
@@ -47,7 +47,7 @@ a{color:inherit}button{font-family:inherit}input,select,textarea{font-family:inh
 .burger{display:none;background:none;border:0;cursor:pointer}.burger svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.8}
 .page{padding:28px;max-width:1440px;width:100%}
 .ph{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}.ph .sub{color:var(--slate);margin-top:4px}
-@media(max-width:900px){.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:var(--sh2)}.main{margin-left:0}.burger{display:block}.page{padding:18px}.top{padding:0 16px}}
+@media(max-width:900px){.side{transform:translateX(-100%)}.side.open{transform:none;box-shadow:var(--sh2)}.main{margin-left:0}.burger{display:block}.page{padding:18px}.top:not(.row){padding:0 16px}}
 
 /* components */
 .card{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);border:1px solid #F0EDE8}
@@ -83,8 +83,8 @@ table.t{width:100%;border-collapse:collapse}
 .kpi{padding:16px 18px;cursor:pointer;transition:transform .15s}.kpi:hover{transform:translateY(-1px)}
 .kpi .l{font-size:11.5px;color:var(--slate);display:flex;align-items:center;gap:8px}.kpi .v{font-size:26px;font-weight:600;margin-top:6px;letter-spacing:-.02em}
 .kpi .dot{width:8px;height:8px;border-radius:50%}
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);overflow-x:auto;margin-bottom:20px}
-.tabs button{border:0;background:none;padding:11px 14px;font-size:12.8px;color:var(--slate);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);flex-wrap:wrap;margin-bottom:20px}
+.tabs button{border:0;background:none;padding:10px 12px;font-size:12.8px;color:var(--slate);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--taupe);font-weight:600}
 .empty{padding:40px 20px;text-align:center;color:var(--slate)}.empty svg{width:36px;height:36px;stroke:#c9c3b9;fill:none;stroke-width:1.4;margin-bottom:8px}
 .toast{position:fixed;bottom:22px;right:22px;z-index:100;display:flex;flex-direction:column;gap:8px}
@@ -117,6 +117,8 @@ table.t{width:100%;border-collapse:collapse}
 
 .side .brand .sub,.side .av{color:#6FA3FF}.side .nav .cnt{background:#6FA3FF}.side .nav a.on::before{background:#6FA3FF}
 body{background:#fff;color:#000}
+
+.ohead{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:18px;align-items:start}.ohead .ohact .row{flex-wrap:wrap;justify-content:flex-end}@media(max-width:900px){.ohead{grid-template-columns:72px minmax(0,1fr)}.ohead .ohact{grid-column:1/-1;align-items:stretch!important}.ohead .ohact .row{justify-content:flex-start}}
 </style></head>
 <body><div id="root"></div><div id="modal"></div><div class="toast" id="toast"></div>
 <script>/** @license
@@ -555,7 +557,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Math.random().toString(36).slice(2, 10);
 const now = () => new Date().toISOString();
-const ZAR = v => 'R ' + (Math.round((+v||0)*100)/100).toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/,/g,' ').replace(/ /g,' ');
+const ZAR = v => 'R\u00a0' + (Math.round((+v||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).replace(/,/g,'\u00a0');
 const fmtD = d => d ? new Date(d).toLocaleDateString('en-ZA',{day:'2-digit',month:'short',year:'numeric'}) : '—';
 const fmtDT = d => d ? new Date(d).toLocaleString('en-ZA',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
 const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
@@ -670,7 +672,7 @@ const PERM = {
   create_request:'admin sales', assign:'admin', review:'admin', quote_edit:'admin sales accounts', quote_send:'admin sales',
   artwork_edit:'admin artwork production', artwork_send:'admin artwork production', payment:'admin accounts production', release:'admin production',
   production_update:'admin production', qc:'admin production', dispatch:'admin dispatch', status_any:'admin',
-  hold:'admin management', notes:'admin sales artwork production accounts dispatch management', settings:'admin', spec_edit:'admin sales'
+  hold:'admin management', notes:'admin sales artwork production accounts dispatch management', settings:'admin', delete:'admin', spec_edit:'admin sales'
 };
 const can = (action, role=me().role) => role && (PERM[action]||'').split(' ').includes(role);
 
@@ -692,6 +694,9 @@ function specHash(o){ return hash(JSON.stringify({p:o.products.map(p=>({c:p.cat,
 
 function log(o, text, by){ o.activity.unshift({at:now(), by: by || me().name, text}); }
 function notify(roles, o, text){ S.notifications.unshift({id:uid(), roles, orderId:o?.id, text, at:now(), read:[]}); }
+const repEmail = o => (o.repId?S.users.find(u=>u.id===o.repId)?.email:null) || (o.submittedBy?.type==='rep'?o.submittedBy.email:'') || '';
+const repName = o => (o.repId?S.users.find(u=>u.id===o.repId)?.name:null) || (o.submittedBy?.type==='rep'?o.submittedBy.name:'') || '—';
+const emailRep = (o, template, subject, body) => email(o, repEmail(o), template, subject, body);
 function email(o, to, template, subject, body){ if(!to) return; S.emails.unshift({id:uid(), orderId:o?.id, to, template, subject, body, at:now(), status:'Not sent — preview mode'}); }
 
 /* Customer secure links (revocable, expiring). */
@@ -1039,10 +1044,10 @@ function perfChart(L){
 }
 function orderTable(list, compact=false){
   if(!list.length) return `<div class="empty">${ico(I.box)}<div>No orders match</div></div>`;
-  return `<table class="t"><tr><th></th><th>Reference</th><th>Customer</th>${compact?'':'<th>Category</th><th>Rep</th><th>Assigned</th>'}<th class="num">Qty</th><th>Required</th><th>Priority</th><th>Status</th>${compact?'':'<th class="num">Value</th>'}</tr>
-  ${list.map(o=>`<tr class="click" data-a="open" data-id="${o.id}"><td style="width:56px"><div class="thumb">${orderThumb(o)}</div></td><td><b>${esc(o.ref)}</b>${o.demo?' <span class="xs muted">demo</span>':''}</td><td>${esc(o.customer.name)}</td>
-  ${compact?'':`<td class="small">${o.categories.map(c=>CATS[c].short).join(', ')}</td><td class="small">${esc(userName(o.repId))}</td><td class="small">${esc(userName(o.assignedTo))}</td>`}
-  <td class="num">${o.products.reduce((a,p)=>a+prodQty(p),0)}</td><td class="small" style="${isOverdue(o)?'color:var(--st-red);font-weight:600':''}">${fmtD(o.info.requiredDate)}${isOverdue(o)?' · overdue':''}</td><td>${priChip(o.info.priority)}</td><td>${chip(o.status)}</td>${compact?'':`<td class="num">${orderTotal(o)?ZAR(orderTotal(o)):'—'}</td>`}</tr>`).join('')}</table>`;
+  return `<table class="t"><tr><th></th><th>Reference</th><th>Customer</th>${compact?'':'<th>Category</th><th>Rep</th><th>Assigned</th>'}<th class="num">Qty</th><th>Required</th><th>Priority</th><th>Status</th>${compact?'':'<th class="num">Value</th>'}${can('delete')&&!compact?'<th></th>':''}</tr>
+  ${list.map(o=>`<tr class="click" data-a="open" data-id="${o.id}"><td style="width:56px"><div class="thumb">${orderThumb(o)}</div></td><td><b>${esc(o.ref)}</b>${o.demo?' <span class="xs muted">demo</span>':''}</td><td style="min-width:150px">${esc(o.customer.name)}</td>
+  ${compact?'':`<td class="small">${o.categories.map(c=>CATS[c].short).join(', ')}</td><td class="small">${esc(repName(o))}</td><td class="small">${esc(userName(o.assignedTo))}</td>`}
+  <td class="num">${o.products.reduce((a,p)=>a+prodQty(p),0)}</td><td class="small" style="${isOverdue(o)?'color:var(--st-red);font-weight:600':''}">${fmtD(o.info.requiredDate)}${isOverdue(o)?' · overdue':''}</td><td>${priChip(o.info.priority)}</td><td>${chip(o.status)}</td>${compact?'':`<td class="num">${orderTotal(o)?ZAR(orderTotal(o)):'—'}</td>`}${can('delete')&&!compact?`<td style="width:44px"><button class="btn sm ghost danger" title="Delete order" data-a="delOrder" data-id="${o.id}">${ico(I.x)}</button></td>`:''}</tr>`).join('')}</table>`;
 }
 
 /* ===== Orders list with filters ===== */
@@ -1066,13 +1071,13 @@ function vOrders(title='All orders', base=scope(), sub='Search, filter and expor
   return `<div class="ph"><div><h1>${title}</h1><div class="sub">${sub}</div></div><div class="sp"></div><button class="btn" data-a="exportCsv">${ico(I.dl)}Export CSV</button><button class="btn" data-a="exportXls">${ico(I.dl)}Export Excel</button>${can('create_request')?`<button class="btn pri" data-a="newReq">${ico(I.plus)}New request</button>`:''}</div>
   ${filterBar()}<div class="card"><div class="twrap">${orderTable(L)}</div></div><div class="xs muted" style="margin-top:10px">${L.length} order${L.length===1?'':'s'}</div>`;
 }
-function exportRows(){ return [['Reference','Customer','Contact','Categories','Products','Qty','Rep','Assigned','Supplier','Priority','Status','Created','Required','Value incl VAT'],...filtered(scope()).map(o=>[o.ref,o.customer.name,o.customer.contact,o.categories.map(c=>CATS[c].short).join('; '),o.products.map(prodName).join('; '),o.products.reduce((a,p)=>a+prodQty(p),0),userName(o.repId),userName(o.assignedTo),supName(o.supplierId),o.info.priority,STATUSES[o.status][0],o.createdAt.slice(0,10),o.info.requiredDate,orderTotal(o).toFixed(2)])]; }
+function exportRows(){ return [['Reference','Customer','Contact','Categories','Products','Qty','Rep','Assigned','Supplier','Priority','Status','Created','Required','Value incl VAT'],...filtered(scope()).map(o=>[o.ref,o.customer.name,o.customer.contact,o.categories.map(c=>CATS[c].short).join('; '),o.products.map(prodName).join('; '),o.products.reduce((a,p)=>a+prodQty(p),0),repName(o),userName(o.assignedTo),supName(o.supplierId),o.info.priority,STATUSES[o.status][0],o.createdAt.slice(0,10),o.info.requiredDate,orderTotal(o).toFixed(2)])]; }
 
 /* ===== Section views ===== */
 function vRequests(){ const L=scope().filter(o=>['new_request','under_review','changes_requested'].includes(o.status));
   return `<div class="ph"><div><h1>Production requests</h1><div class="sub">New and under-review requests. Assign, request missing information or start quoting.</div></div></div>
   <div class="card"><div class="twrap"><table class="t"><tr><th>Reference</th><th>Customer</th><th>Rep</th><th>Submitted</th><th>Required</th><th>Priority</th><th>Assigned to</th><th>Status</th><th></th></tr>
-  ${L.map(o=>`<tr><td><b>${esc(o.ref)}</b></td><td>${esc(o.customer.name)}<div class="xs muted">${o.categories.map(c=>CATS[c].short).join(', ')}</div></td><td class="small">${esc(userName(o.repId))}</td><td class="small">${fmtD(o.createdAt)}</td><td class="small">${fmtD(o.info.requiredDate)}</td><td>${priChip(o.info.priority)}</td>
+  ${L.map(o=>`<tr><td><b>${esc(o.ref)}</b></td><td>${esc(o.customer.name)}<div class="xs muted">${o.categories.map(c=>CATS[c].short).join(', ')}</div></td><td class="small">${esc(repName(o))}</td><td class="small">${fmtD(o.createdAt)}</td><td class="small">${fmtD(o.info.requiredDate)}</td><td>${priChip(o.info.priority)}</td>
   <td>${can('assign')?`<select class="inp" style="width:170px" data-a2="assign" data-id="${o.id}"><option value="">Unassigned</option>${VU().filter(u=>u.role!=='sales').map(u=>`<option value="${u.id}" ${o.assignedTo===u.id?'selected':''}>${esc(u.name)}</option>`).join('')}</select>`:esc(userName(o.assignedTo))}</td><td>${chip(o.status)}</td><td><button class="btn sm" data-a="open" data-id="${o.id}">Open</button></td></tr>`).join('')||'<tr><td colspan="9"><div class="empty">No open requests</div></td></tr>'}</table></div></div>`; }
 function vQuotes(){ const rows=scope().flatMap(o=>o.quotes.map(q=>({o,q}))).sort((a,b)=>b.q.ref.localeCompare(a.q.ref));
   const qc={draft:'c-grey',sent:'c-amber',approved:'c-green',declined:'c-red',amend:'c-red',superseded:'c-grey'};
@@ -1106,7 +1111,7 @@ function vBoard(){
   ${filterBar()}<div class="kb">${cols.map(s=>{const items=L.filter(o=>o.status===s);return `<div class="kc" data-drop="${s}"><h4><i style="background:${colColor(s)}"></i>${STATUSES[s][0]}<span class="sp"></span><span class="muted">${items.length}</span></h4>
   ${items.map(o=>{const rc=releaseChecks(o);const ok=k=>rc.find(c=>c.k===k).ok;const tg=allowedTargets(o,me().role);return `<div class="kk ${isOverdue(o)?'od':''}" draggable="${tg.length?'true':'false'}" data-drag="${o.id}">
     <div class="row" style="gap:10px;align-items:flex-start"><div style="min-width:0;flex:1"><div class="b small" data-a="open" data-id="${o.id}" style="cursor:pointer">${esc(o.ref)}</div><div class="small">${esc(o.customer.name)}</div><div class="xs muted">${o.categories.map(c=>CATS[c].short).join(', ')} · Qty ${o.products.reduce((a,p)=>a+prodQty(p),0)}</div></div><div class="thumb">${orderThumb(o)}</div></div>
-    <div class="xs muted" style="margin-top:6px">${esc(userName(o.repId))} → ${esc(userName(o.assignedTo))}</div>
+    <div class="xs muted" style="margin-top:6px">${esc(repName(o))} → ${esc(userName(o.assignedTo))}</div>
     <div class="row xs" style="margin-top:6px;gap:6px"><span style="${isOverdue(o)?'color:var(--st-red);font-weight:700':''}">Due ${fmtD(o.info.requiredDate)}</span><span class="sp"></span>${isOverdue(o)?'<span class="pill c-red">Overdue</span>':priChip(o.info.priority)}</div>
     <div class="ind" title="Quote · Artwork · Sign-off · Payment · QC"><span class="${ok('quote')?'y':''}">Q</span><span class="${ok('artwork')?'y':''}">A</span><span class="${ok('signoff')?'y':''}">S</span><span class="${ok('finance')?'y':''}">P</span><span class="${o.qc[0]?.outcome==='Passed'?'y':''}">QC</span></div>
     ${tg.length?`<select class="inp" style="margin-top:8px;padding:5px 8px;font-size:11.5px" data-a2="move" data-id="${o.id}"><option value="">Move to…</option>${tg.map(t=>`<option value="${t}">${STATUSES[t][0]}</option>`).join('')}</select>`:''}</div>`}).join('')}</div>`}).join('')}</div>`;
@@ -1333,11 +1338,11 @@ function vOrder(){
   const o=cur(); if(!o) return `<div class="empty">Order not found</div>`;
   const tg=allowedTargets(o,me().role); const rel=released(o)&&['ready_for_production','in_production','quality_control','ready_for_dispatch','dispatched','completed'].includes(o.status);
   return `<div class="row" style="margin-bottom:14px"><button class="btn sm ghost" data-a="nav" data-v="${UI.from||'orders'}">${ico(I.back)}Back</button></div>
-  <div class="card" style="padding:20px 22px;margin-bottom:18px"><div class="row top wrap" style="gap:18px"><div class="thumb" style="width:72px;height:72px">${orderThumb(o)}</div>
-   <div style="flex:1;min-width:240px"><div class="row wrap" style="gap:10px"><h1>${esc(o.ref)}</h1>${chip(o.status)}${priChip(o.info.priority)}${isOverdue(o)?'<span class="pill c-red">Overdue</span>':''}${o.demo?'<span class="pill c-lilac">Demo</span>':''}</div>
+  <div class="card" style="padding:20px 22px;margin-bottom:18px"><div class="ohead"><div class="thumb" style="width:72px;height:72px">${orderThumb(o)}</div>
+   <div style="min-width:0"><div class="row wrap" style="gap:10px"><h1>${esc(o.ref)}</h1>${chip(o.status)}${priChip(o.info.priority)}${isOverdue(o)?'<span class="pill c-red">Overdue</span>':''}${o.demo?'<span class="pill c-lilac">Demo</span>':''}</div>
    <div class="muted" style="margin-top:4px">${esc(o.customer.name)} · ${esc(o.categories.map(c=>CATS[c].short).join(', '))} · ${o.products.reduce((a,p)=>a+prodQty(p),0)} units · Required ${fmtD(o.info.requiredDate)}</div>
-   <div class="xs muted" style="margin-top:4px">Rep: ${esc(userName(o.repId))} · Assigned: ${esc(userName(o.assignedTo))} · Supplier: ${esc(supName(o.supplierId))} · Submitted ${fmtD(o.createdAt)}</div></div>
-   <div class="col" style="gap:8px;align-items:flex-end">${tg.length?`<div class="row" style="gap:6px"><select class="inp" id="mvSel" style="width:230px"><option value="">Change status…</option>${tg.map(t=>`<option value="${t}">${STATUSES[t][0]}</option>`).join('')}</select><button class="btn dark" data-a="mvGo">Update</button></div>`:''}
+   <div class="xs muted" style="margin-top:4px">Rep: ${esc(repName(o))} · Assigned: ${esc(userName(o.assignedTo))} · Supplier: ${esc(supName(o.supplierId))} · Submitted ${fmtD(o.createdAt)}</div></div>
+   <div class="col ohact" style="gap:8px;align-items:flex-end">${tg.length?`<div class="row" style="gap:6px"><select class="inp" id="mvSel" style="width:210px"><option value="">Change status…</option>${tg.map(t=>`<option value="${t}">${STATUSES[t][0]}</option>`).join('')}</select><button class="btn dark" data-a="mvGo">Update</button></div>`:''}
    <div class="row" style="gap:6px">${can('notes')?`<button class="btn sm" data-a="orderPdfs">${ico(I.dl)}Documents</button>`:''}<button class="btn sm" data-a="repeatOrder">${ico(I.dup)}Repeat order</button></div></div></div>
    ${rel?`<div class="note good" style="margin-top:16px;align-items:center">${ico(I.lock)}<div><b>Approved & released for production.</b> Quotation, artwork and production acknowledgement are signed and locked. Job card ${esc(o.jobCard?.no||'')} issued.</div></div>`:''}
    ${o.signoff?.status==='invalidated'?`<div class="note bad" style="margin-top:16px">Approved specifications changed after customer sign-off — the production release is invalidated and a new sign-off is required.</div>`:''}
@@ -1347,7 +1352,7 @@ function vOrder(){
 }
 function stagePath(o){
   const idx=FLOW.indexOf(o.status==='on_hold'?o.holdFrom:o.status); const g=[['Request',1],['Quotation',4],['Artwork & sign-off',8],['Payment',9],['Production',11],['QC',12],['Dispatch',14],['Delivered',15]];
-  return `<div class="row" style="margin-top:18px;gap:4px">${g.map(([l,n],i)=>{const done=idx>=n-1&&!(n===14&&o.status!=='completed'),active=!done&&(i===0||idx>=g[i-1][1]-1);return `<div style="flex:1"><div style="height:4px;border-radius:3px;background:${done?'var(--taupe)':active?'#e0cfb0':'var(--stone)'}"></div><div class="xs ${done||active?'':'muted'}" style="margin-top:6px;${active?'font-weight:600':''}">${l}</div></div>`}).join('')}</div>`;
+  return `<div class="row" style="margin-top:22px;gap:4px;clear:both">${g.map(([l,n],i)=>{const done=idx>=n-1&&!(n===14&&o.status!=='completed'),active=!done&&(i===0||idx>=g[i-1][1]-1);return `<div style="flex:1"><div style="height:4px;border-radius:3px;background:${done?'var(--taupe)':active?'#e0cfb0':'var(--stone)'}"></div><div class="xs ${done||active?'':'muted'}" style="margin-top:6px;${active?'font-weight:600':''}">${l}</div></div>`}).join('')}</div>`;
 }
 const sec = (title, body, extra='') => `<div class="card" style="margin-bottom:18px"><div class="hd"><h3>${title}</h3><span class="sp"></span>${extra}</div><div class="bd">${body}</div></div>`;
 
@@ -1362,7 +1367,7 @@ function payCard(o){ const ed=can('payment'); const ok=PAY_CLEARED.includes(o.pa
 function tOverview(o){
   const c=o.customer,i=o.info; const tok=S.tokens.filter(t=>t.orderId===o.id);
   return `<div class="grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px"><div>
-   ${sec('Customer & delivery',`<dl class="kv"><dt>Client / venue</dt><dd>${esc(c.name)}</dd><dt>Contact person</dt><dd>${esc(c.contact)}</dd><dt>Email</dt><dd>${esc(c.email)}</dd><dt>Phone</dt><dd>${esc(c.phone)}</dd><dt>${esc(i.method)} address</dt><dd>${esc(i.address)}, ${esc(i.city)}</dd><dt>Billing address</dt><dd>${esc(i.billing||i.address)}</dd><dt>Purchase order</dt><dd>${esc(i.po||'—')}</dd><dt>Project reference</dt><dd>${esc(i.project||'—')}</dd><dt>Order type</dt><dd>${esc(i.orderType)}</dd><dt>Instructions</dt><dd>${esc(i.instructions||'—')}</dd></dl>`)}
+   ${sec('Customer & delivery',`<dl class="kv">${[['Client / venue',c.name],['Contact person',c.contact],['Email',c.email],['Phone',c.phone],[i.method+' address',[i.address,i.city&&!(i.address||'').includes(i.city)?i.city:''].filter(Boolean).join(', ')],['Billing address',i.billing&&i.billing!==i.address?i.billing:''],['Purchase order',i.po],['Project reference',i.project],['Order type',i.orderType],['Instructions',i.instructions]].filter(r=>r[1]).map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`)}
    ${sec('Products',o.products.map(p=>`<div class="cl"><div class="thumb">${S.catImages[p.cat]?`<img src="${S.catImages[p.cat]}">`:ART.draw(p.cat,{text:o.brand,bg:'#F2F2F2'})}</div><div style="flex:1;min-width:0"><b class="small">${esc(prodName(p))}</b><div class="xs muted">${CATS[p.cat].short} · ${esc(specLine(p))}</div></div><b>${prodQty(p)}</b><span class="pill ${p.status==='completed'?'c-green':p.status==='in_production'?'c-blue':'c-grey'}">${esc(p.status.replace('_',' '))}</span></div>`).join(''),`<button class="btn sm ghost" data-a="tab" data-t="products">Specifications ${ico(I.arrow)}</button>`)}
    ${o.palette.length?sec('Approved colour palette',swatches(o.palette)):''}</div><div>
    ${payCard(o)}
@@ -1377,7 +1382,7 @@ function tOverview(o){
      <div class="row" style="margin-top:12px"><input class="inp" id="infoTxt" placeholder="What information is missing?"><button class="btn" data-a="requestInfo">Request</button></div>`)}
    ${sec('Customer links',`${tok.map(t=>`<div class="cl"><div style="flex:1"><div class="small b">${{quote:'Quotation approval',artwork:'Artwork approval',signoff:'Production sign-off',track:'Order tracking'}[t.purpose]}</div><div class="xs muted mono">…${t.token.slice(-10)} · expires ${fmtD(t.expires)}</div></div>${tokenValid(t)?`<button class="btn sm" data-a="openCust" data-t="${t.token}">${ico(I.eye)}Open</button><button class="btn sm ghost" data-a="revoke" data-t="${t.token}">Revoke</button>`:`<span class="chip c-grey">${t.revoked?'Revoked':'Expired'}</span>`}</div>`).join('')||'<div class="muted small">No links issued yet</div>'}
      <button class="btn sm" style="margin-top:10px" data-a="issueTrack">${ico(I.link)}Issue tracking link</button>`)}
-   ${me().role==='admin'?sec('Record',`<button class="btn sm ${o.archived?'':'danger'}" data-a="archive">${o.archived?'Restore from archive':'Archive order'}</button>`):''}
+   ${can('delete')?sec('Record',`<div class="row wrap" style="gap:8px"><button class="btn sm ${o.archived?'':'danger'}" data-a="archive">${o.archived?'Restore from archive':'Archive order'}</button><button class="btn sm danger" data-a="delOrder" data-id="${o.id}">Delete order permanently</button></div>`):''}
   </div></div>`;
 }
 function tProducts(o){
@@ -1389,14 +1394,15 @@ function tProducts(o){
    ${can('spec_edit')?(editing===p.id?`<button class="btn sm pri" data-a="doneSpec" data-id="${p.id}">Done editing</button>`:`<button class="btn sm" data-a="editSpec" data-id="${p.id}">${ico(I.edit)}Edit</button>`):''}</div>
    <div class="bd">${editing===p.id?`<div class="fg">${SCHEMA[p.cat].map(f=>fieldHtml(f,p,i).replaceAll(`products.${i}.`,`O.products.${i}.`)).join('')}</div>`:specView(p)}</div></div>`}).join('')}`;
 }
-function specView(p){
+function specView(p0){
+  const p={...p0,spec:{...p0.spec,logoSize:p0.spec.logoSize==='Other'&&p0.spec.logoSizeOther?p0.spec.logoSizeOther+' mm':p0.spec.logoSize}};
   const rows=SCHEMA[p.cat].filter(f=>!f.h&&!['file','sizes','positions','staff','toggle'].includes(f.t)).filter(f=>p.spec[f.k]!=null&&String(p.spec[f.k]).length).map(f=>`<dt>${esc(f.l)}</dt><dd>${swatchify(Array.isArray(p.spec[f.k])?p.spec[f.k].join(', '):p.spec[f.k])}</dd>`).join('');
   let extra='';
   if(p.cat==='uniforms'){ const sz=p.spec.sizes||{}; extra+=`<div class="divider"></div><div class="small b" style="margin-bottom:6px">Size breakdown</div><div class="row wrap">${[...SIZES.filter(s=>+sz[s]).map(s=>[s,sz[s]]),...(p.spec.customSizes||[]).map(c=>[c.label,c.qty])].map(([s,q])=>`<span class="pill c-grey" style="font-size:12px">${esc(s)}: ${esc(q)}</span>`).join('')}<b class="small">Total ${prodQty(p)}</b></div>
     <div class="small b" style="margin:14px 0 6px">Branding positions</div>${(p.spec.positions||[]).map(x=>`<div class="small">${esc(x.pos)}${x.w||x.h?` — ${esc(x.w||'?')} × ${esc(x.h||'?')} mm`:''}${x.colours?' · '+swatchify(x.colours):''}</div>`).join('')}
     ${p.spec.staffOn?`<div class="small b" style="margin:14px 0 6px">Staff names (${(p.spec.staff||[]).length})</div><div class="row wrap">${(p.spec.staff||[]).map(s=>`<span class="pill c-taupe" style="font-size:11.5px;text-transform:none">${esc(s.name)} · ${esc(s.size)}</span>`).join('')}</div>`:''}`; }
   const files=p.files.length?`<div class="divider"></div>${p.files.map(x=>fileLink(x)).join('')}`:'';
-  return `<dl class="kv">${rows}${p.spec.logoSize==='Other'&&p.spec.logoSizeOther?`<dt>Custom logo size</dt><dd>${esc(p.spec.logoSizeOther)} mm</dd>`:''}</dl>${extra}${p.notes?`<div class="divider"></div><div class="small"><b>Product notes:</b> ${esc(p.notes)}</div>`:''}${files}`;
+  return `<dl class="kv">${rows}</dl>${extra}${p.notes?`<div class="divider"></div><div class="small"><b>Product notes:</b> ${esc(p.notes)}</div>`:''}${files}`;
 }
 function fileLink(x){ return `<div class="fl">${x.url?`<img src="${x.url}">`:ico(I.file)}<span style="flex:1">${esc(x.name)}</span><span class="xs muted">${x.field?esc(x.field)+' · ':''}${(x.size/1024).toFixed(0)} KB</span>${x.url?`<button class="btn sm ghost" data-a="viewImg" data-u="${x.url}">${ico(I.eye)}</button>`:''}<button class="btn sm ghost" data-a="dlFile" data-id="${x.id}">${ico(I.dl)}</button></div>`; }
 
@@ -1415,7 +1421,7 @@ function awCard(o,a){
   const st={draft:['Draft','c-grey'],sent:['Sent to customer','c-lilac'],approved:['Final Approved Version','c-green'],changes:['Changes requested','c-red'],superseded:['Superseded','c-grey']}[a.status];
   return `<div style="border:1px solid var(--line);border-radius:10px;overflow:hidden;${a.status==='superseded'?'opacity:.6':''}"><div class="row" style="padding:10px 14px;background:#FAFAFA;border-bottom:1px solid var(--line)"><b>Version ${a.version}</b><span class="chip ${st[1]}">${st[0]}</span>${a.status==='approved'?ico(I.lock):''}<span class="sp"></span><span class="xs muted">${esc(a.designer)} · ${fmtD(a.date)}</span></div>
    <div class="row top" style="padding:14px;gap:16px;flex-wrap:wrap"><div class="row" style="gap:8px;flex-wrap:wrap">${a.views.map(v=>`<div style="width:150px"><div style="aspect-ratio:5/4;border-radius:8px;overflow:hidden;background:#F4F4F4;cursor:zoom-in" data-a="zoomAw" data-id="${a.id}" data-v="${esc(v.name)}">${awImg(v,o)}</div><div class="xs muted" style="margin-top:4px;text-align:center">${esc(v.name)}</div></div>`).join('')}</div>
-   <div style="flex:1;min-width:200px" class="small"><dl class="kv" style="grid-template-columns:110px 1fr"><dt>Placement</dt><dd>${esc(a.placement||'—')}</dd><dt>Dimensions</dt><dd>${esc(a.dims||'—')}</dd><dt>Notes</dt><dd>${esc(a.notes||'—')}</dd></dl>
+   <div style="flex:1;min-width:200px" class="small"><dl class="kv" style="grid-template-columns:110px 1fr"><dt>Placement</dt><dd>${esc(a.placement||'—')}</dd><dt>Dimensions</dt><dd>${esc(/\d/.test(a.dims||'')?a.dims:'—')}</dd><dt>Notes</dt><dd>${esc(a.notes||'—')}</dd></dl>
    ${a.comments.map(c=>`<div class="note ${c.by.includes('customer')?'lil':'info'}" style="margin-top:8px"><div><b>${esc(c.by)}</b> · <span class="xs">${fmtDT(c.at)}</span><br>${esc(c.text)}</div></div>`).join('')}</div></div></div>`;
 }
 
@@ -1527,7 +1533,7 @@ function vCustomer(){
   if(!o||!tokenValid(t)) return shell(`<div class="card"><div class="empty"><h2 style="color:var(--ink)">This link is no longer valid</h2><p>It may have expired or been revoked. Please contact your JBE Concepts sales representative for a new link.</p></div></div>`);
   return shell({'cust-quote':cQuote,'cust-artwork':cArtwork,'cust-signoff':cSignoff,'cust-track':cTrack}[UI.view](o,t));
 }
-function repCard(o){ const r=S.users.find(u=>u.id===o.repId)||{}; return `<div class="small"><b>${esc(r.name||'')}</b><br>Sales Representative, JBE Concepts<br>${esc(r.email||'')}</div>`; }
+function repCard(o){ return `<div class="small"><b>${esc(repName(o)==='—'?'':repName(o))}</b><br>Sales Representative, JBE Concepts<br>${esc(repEmail(o))}</div>`; }
 function cQuote(o){
   const q=o.quotes.filter(x=>['sent','approved','declined','amend'].includes(x.status)).slice(-1)[0];
   if(!q) return `<div class="card"><div class="empty">No quotation awaiting your review.</div></div>`;
@@ -1547,7 +1553,7 @@ function cSignoff(o,t){
   const est=addDays(today(), +(o.review?.lead||S.settings.leadTimes[o.categories[0]])+5);
   return `<div style="margin-bottom:20px"><div class="xs up muted">Production sign-off & order acknowledgement</div><h1>Please review and approve your order</h1><p class="muted" style="margin:6px 0 0">Inspect the mock-ups carefully. Production only begins once you sign below.</p></div>
   <div class="card" style="margin-bottom:18px"><div class="bd"><div class="grid g2"><dl class="kv"><dt>Production reference</dt><dd>${esc(o.ref)}</dd><dt>Quotation reference</dt><dd>${esc(q?.ref||'—')} v${q?.version||''}</dd><dt>Customer / venue</dt><dd>${esc(o.customer.name)}</dd><dt>Contact</dt><dd>${esc(o.customer.contact)} · ${esc(o.customer.email)} · ${esc(o.customer.phone)}</dd></dl>
-   <dl class="kv"><dt>Sales representative</dt><dd>${esc(userName(o.repId))}</dd><dt>${esc(o.info.method)}</dt><dd>${esc(o.info.address)}</dd><dt>Order date</dt><dd>${fmtD(o.createdAt)}</dd><dt>Estimated completion</dt><dd>${fmtD(est)}</dd></dl></div></div></div>
+   <dl class="kv"><dt>Sales representative</dt><dd>${esc(repName(o))}</dd><dt>${esc(o.info.method)}</dt><dd>${esc(o.info.address)}</dd><dt>Order date</dt><dd>${fmtD(o.createdAt)}</dd><dt>Estimated completion</dt><dd>${fmtD(est)}</dd></dl></div></div></div>
   ${o.products.map(p=>{const as=aw.filter(a=>a.productId===p.id);return `<div class="card" style="margin-bottom:18px"><div class="hd"><h3>${esc(prodName(p))}</h3><span class="muted small">${esc(p.spec.code||'')} · Quantity ${prodQty(p)}</span></div><div class="bd">
     ${as.map(a=>`<div class="xs up muted" style="margin-bottom:8px">Artwork version ${a.version} — ${a.status==='approved'?'approved':'for approval'}</div><div class="grid g2" style="margin-bottom:12px">${a.views.map(v=>`<div><div style="aspect-ratio:5/4;background:#F4F4F4;border-radius:10px;overflow:hidden;cursor:zoom-in" data-a="zoomAw" data-id="${a.id}" data-v="${esc(v.name)}">${awImg(v,o)}</div><div class="xs muted" style="text-align:center;margin-top:4px">${esc(v.name)}</div></div>`).join('')}</div>
       <dl class="kv" style="margin-bottom:10px"><dt>Branding placement</dt><dd>${esc(a.placement||'—')}</dd><dt>Branding dimensions</dt><dd>${esc(a.dims||'—')}</dd></dl>
@@ -1592,7 +1598,7 @@ function quoteDocHtml(o,q){
 function jobCardHtml(o){
   const items=[...QC_ITEMS,...o.categories.flatMap(c=>QC_EXTRA[c]||[])]; const aw=approvedArtwork(o);
   return `${docHead('Production Job Card',o.jobCard.no)}<div style="padding:22px 26px"><div class="note good" style="margin-bottom:16px;align-items:center">${ico(I.lock)}<b>APPROVED & RELEASED FOR PRODUCTION</b><span class="sp"></span><span class="xs">Signed off ${fmtDT(o.signoff?.at)} by ${esc(o.signoff?.name)}</span></div>
-  <div class="grid g3 small" style="margin-bottom:16px"><div><div class="xs up muted">Order</div><b>${esc(o.ref)}</b><br>${esc(o.customer.name)}<br>Quote ${esc(approvedQuote(o)?.ref||'')} v${approvedQuote(o)?.version||''}</div><div><div class="xs up muted">Assignment</div>Staff: ${esc(userName(o.assignedTo))}<br>Supplier: ${esc(supName(o.supplierId))}<br>Rep: ${esc(userName(o.repId))}</div><div><div class="xs up muted">Dates</div>Start: ${fmtD(o.productionStart||today())}<br>Required: <b>${fmtD(o.info.requiredDate)}</b><br>Priority: ${esc(o.info.priority)}</div></div>
+  <div class="grid g3 small" style="margin-bottom:16px"><div><div class="xs up muted">Order</div><b>${esc(o.ref)}</b><br>${esc(o.customer.name)}<br>Quote ${esc(approvedQuote(o)?.ref||'')} v${approvedQuote(o)?.version||''}</div><div><div class="xs up muted">Assignment</div>Staff: ${esc(userName(o.assignedTo))}<br>Supplier: ${esc(supName(o.supplierId))}<br>Rep: ${esc(repName(o))}</div><div><div class="xs up muted">Dates</div>Start: ${fmtD(o.productionStart||today())}<br>Required: <b>${fmtD(o.info.requiredDate)}</b><br>Priority: ${esc(o.info.priority)}</div></div>
   ${o.products.map(p=>{const a=aw.find(x=>x.productId===p.id);return `<div style="border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden"><div class="row" style="padding:10px 14px;background:#FAFAFA"><b>${esc(prodName(p))}</b><span class="muted small">${CATS[p.cat].label} · ${esc(p.spec.code||'No code')}</span><span class="sp"></span><b>Qty ${prodQty(p)}</b></div>
    <div class="row top" style="padding:14px;gap:16px;flex-wrap:wrap">${a?`<div style="width:220px;flex:none"><div style="aspect-ratio:5/4;background:#F4F4F4;border-radius:8px;overflow:hidden">${awImg(a.views[0],o)}</div><div class="xs muted" style="text-align:center;margin-top:4px">Approved artwork v${a.version}</div></div>`:''}<div style="flex:1;min-width:240px" class="small">${a?`<div><b>Branding:</b> ${esc(a.placement)} · ${esc(a.dims)}</div>`:''}${specView({...p,files:[]})}</div></div></div>`}).join('')}
   <div class="grid g2"><div><div class="small b" style="margin-bottom:8px">Approved colour palette</div>${swatches(o.palette)}</div><div><div class="small b" style="margin-bottom:8px">Quality control checklist</div>${items.map(x=>`<div class="cl small"><span style="width:14px;height:14px;border:1.5px solid #999;border-radius:3px;flex:none"></span>${esc(x)}</div>`).join('')}</div></div>
@@ -1654,7 +1660,7 @@ const PDF = (() => {
   function table(d,y,head,body,opts={}){ d.autoTable({startY:y,head:[head],body,theme:'plain',margin:{left:12,right:12},styles:{font:'helvetica',fontSize:8.5,cellPadding:2.2,textColor:BLACK,lineColor:STONE,lineWidth:{bottom:.2}},headStyles:{fillColor:[249,248,246],textColor:SLATE,fontStyle:'bold',fontSize:7.5},didDrawCell:c=>{ if(c.section!=='body'||c.column.index!==1) return; const hs=String(c.cell.raw||'').match(/#[0-9a-f]{6}/gi); if(!hs) return; let x=c.cell.x+c.cell.width-6; for(const h of hs.slice(0,8).reverse()){ d.setFillColor(...(hexToRgb(h)||[200,200,200])); d.setDrawColor(180,180,180); d.rect(x,c.cell.y+1.6,4,4,'FD'); x-=5; } },...opts}); return d.lastAutoTable.finalY+6; }
   function swatches(d,y,pal){ if(!pal.length) return para(d,y,'No colour palette recorded.'); let x=12; for(const c of pal){ if(x>150){x=12;y+=20;} y=room(d,y,20); const rgb=hexToRgb(c.hex)||[200,200,200]; d.setFillColor(...rgb); d.setDrawColor(...STONE); d.roundedRect(x,y,12,12,1.5,1.5,'FD'); d.setFontSize(8); d.setFont('helvetica','bold'); d.setTextColor(...BLACK); d.text(String(c.name||'Unnamed').slice(0,24),x+14,y+3.5); d.setFont('helvetica','normal'); d.setFontSize(7); d.setTextColor(...SLATE); d.text([`${c.hex||''}${c.pantone?' · Pantone '+c.pantone:''}${c.ral?' · RAL '+c.ral:''}`,`${c.cmyk?'CMYK '+c.cmyk:''}`,String(c.use||'').slice(0,34)].filter(Boolean),x+14,y+7); x+=62; } return y+20; }
   async function img(v,o){ if(v.url){ return await new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=800;c.height=640;const x=c.getContext('2d');x.fillStyle='#F4F4F4';x.fillRect(0,0,800,640);const s=Math.min(800/i.width,640/i.height);x.drawImage(i,(800-i.width*s)/2,(640-i.height*s)/2,i.width*s,i.height*s);r(c.toDataURL('image/jpeg',.9));};i.onerror=()=>r(null);i.src=v.url;}); } return await ART.toPng(ART.draw(v.cat,{text:v.text,color:o.palette?.[0]?.hex})); }
-  const specRows = p => specRows0(p).concat(p.spec.logoSize==='Other'&&p.spec.logoSizeOther?[['Custom logo size',p.spec.logoSizeOther+' mm']]:[]);
+  const specRows = p0 => specRows0({...p0,spec:{...p0.spec,logoSize:p0.spec.logoSize==='Other'&&p0.spec.logoSizeOther?p0.spec.logoSizeOther+' mm':p0.spec.logoSize}});
   const specRows0 = p => SCHEMA[p.cat].filter(f=>!f.h&&!['file','sizes','positions','staff','toggle'].includes(f.t)&&p.spec[f.k]!=null&&String(p.spec[f.k]).length).map(f=>[f.l,Array.isArray(p.spec[f.k])?p.spec[f.k].join(', '):String(p.spec[f.k])]).concat(p.cat==='uniforms'?[['Sizes',Object.entries(p.spec.sizes||{}).filter(([,v])=>+v).map(([k,v])=>k+': '+v).concat((p.spec.customSizes||[]).map(c=>c.label+': '+c.qty)).join(', ')],['Branding positions',(p.spec.positions||[]).map(x=>[x.pos,x.w||x.h?`${x.w||'?'}×${x.h||'?'} mm`:'',x.colours].filter(Boolean).join(' ')).join('; ')],...(p.spec.staffOn?[['Staff names',(p.spec.staff||[]).map(s=>s.name+' ('+s.size+')').join(', ')]]:[])]:[]);
 
   async function quote(o,q){
@@ -1673,7 +1679,7 @@ const PDF = (() => {
   }
   async function signoff(o){
     const so=o.signoff?.status==='signed'?o.signoff:null, q=approvedQuote(o), d=doc(); let y=header(d,so?'Signed Production Sign-Off Sheet':'Production Sign-Off Sheet',o.ref);
-    label(d,12,y,'Customer',[o.customer.name,[o.customer.contact,o.customer.phone].filter(Boolean).join(' · '),o.customer.email,o.info.city].filter(Boolean).join('\n'),62); label(d,80,y,'References',`Production: ${o.ref}\nQuotation: ${q?q.ref+' v'+q.version:'—'}\nSales rep: ${userName(o.repId)}`,58); label(d,140,y,o.info.method,`${o.info.address}\nOrder date: ${fmtD(o.createdAt)}`,58); y+=28;
+    label(d,12,y,'Customer',[o.customer.name,[o.customer.contact,o.customer.phone].filter(Boolean).join(' · '),o.customer.email,o.info.city].filter(Boolean).join('\n'),62); label(d,80,y,'References',`Production: ${o.ref}\nQuotation: ${q?q.ref+' v'+q.version:'—'}\nSales rep: ${repName(o)}`,58); label(d,140,y,o.info.method,`${o.info.address}\nOrder date: ${fmtD(o.createdAt)}`,58); y+=28;
     y=h2(d,y,'Order specifications');
     for(const p of o.products){ y=room(d,y,30); d.setFont('helvetica','bold'); d.setFontSize(10); d.setTextColor(...BLACK); d.text(`${prodName(p)}  ·  ${CATS[p.cat].short}  ·  Qty ${prodQty(p)}`,12,y); y+=3;
       y=table(d,y,['Specification','Value'],specRows(p),{columnStyles:{0:{cellWidth:55,textColor:SLATE}}});
@@ -1698,7 +1704,7 @@ const PDF = (() => {
   async function artwork(o){
     const aw=o.artwork.filter(a=>['sent','approved','draft'].includes(a.status)); const show=aw.some(a=>a.status!=='draft')?aw.filter(a=>a.status!=='draft'):aw;
     const d=doc(); let y=header(d,'Artwork Proof',o.ref);
-    label(d,12,y,'Client',[o.customer.name,o.customer.contact,o.customer.email,o.info.city].filter(Boolean).join('\n'),62); label(d,80,y,'Sales representative',`${userName(o.repId)}\nIssued ${fmtD(now())}`,58); label(d,140,y,'Status',show.some(a=>a.status==='approved')?'Approved by client':'Awaiting client approval',58); y+=26;
+    label(d,12,y,'Client',[o.customer.name,o.customer.contact,o.customer.email,o.info.city].filter(Boolean).join('\n'),62); label(d,80,y,'Sales representative',`${repName(o)}\nIssued ${fmtD(now())}`,58); label(d,140,y,'Status',show.some(a=>a.status==='approved')?'Approved by client':'Awaiting client approval',58); y+=26;
     for(const p of o.products){ const as=show.filter(a=>a.productId===p.id); y=room(d,y,20); y=h2(d,y,`${prodName(p)}  ·  ${CATS[p.cat].short}  ·  Qty ${prodQty(p)}`);
       if(!as.length){ y=para(d,y,'No artwork for this item yet.'); continue; }
       for(const a of as){ y=room(d,y,96); d.setFontSize(8); d.setTextColor(...SLATE); d.text(`Version ${a.version}  ·  Placement: ${a.placement||'—'}  ·  Size: ${a.dims||'—'}`,12,y); y+=3; let x=12;
@@ -1710,7 +1716,7 @@ const PDF = (() => {
   }
   async function jobCard(o){
     const d=doc(); let y=header(d,'Production Job Card',o.jobCard.no); d.setFillColor(227,239,231); d.rect(12,y-4,186,10,'F'); d.setTextColor(47,107,69); d.setFont('helvetica','bold'); d.setFontSize(9.5); d.text('APPROVED & RELEASED FOR PRODUCTION',16,y+2.5); d.setFont('helvetica','normal'); d.setFontSize(8); d.text(`Sign-off: ${o.signoff?.name||''} · ${fmtDT(o.signoff?.at)}`,194,y+2.5,{align:'right'}); y+=14;
-    label(d,12,y,'Order',`${o.ref}\n${o.customer.name}\nQuote ${approvedQuote(o)?.ref||''} v${approvedQuote(o)?.version||''}`,60); label(d,80,y,'Assignment',`Staff: ${userName(o.assignedTo)}\nSupplier: ${supName(o.supplierId)}\nRep: ${userName(o.repId)}`,58); label(d,140,y,'Dates',`Start: ${fmtD(o.productionStart||today())}\nRequired: ${fmtD(o.info.requiredDate)}\nPriority: ${o.info.priority}`,58); y+=26;
+    label(d,12,y,'Order',`${o.ref}\n${o.customer.name}\nQuote ${approvedQuote(o)?.ref||''} v${approvedQuote(o)?.version||''}`,60); label(d,80,y,'Assignment',`Staff: ${userName(o.assignedTo)}\nSupplier: ${supName(o.supplierId)}\nRep: ${repName(o)}`,58); label(d,140,y,'Dates',`Start: ${fmtD(o.productionStart||today())}\nRequired: ${fmtD(o.info.requiredDate)}\nPriority: ${o.info.priority}`,58); y+=26;
     for(const p of o.products){ y=room(d,y,40); d.setFont('helvetica','bold'); d.setFontSize(10.5); d.setTextColor(...BLACK); d.text(`${prodName(p)} — ${CATS[p.cat].short} — Qty ${prodQty(p)}`,12,y); y+=3;
       const a=approvedArtwork(o).find(x=>x.productId===p.id); if(a){ y=room(d,y,60); const im=await img(a.views[0],o); if(im) d.addImage(im,'JPEG',12,y,64,51.2); d.setFontSize(8); d.setTextColor(...SLATE); d.text(d.splitTextToSize(`Approved artwork v${a.version}\nPlacement: ${a.placement}\nDimensions: ${a.dims}`,110),82,y+4); y+=55; }
       y=table(d,y,['Specification','Value'],specRows(p),{columnStyles:{0:{cellWidth:55,textColor:SLATE}}}); }
@@ -1762,7 +1768,7 @@ Object.assign(A,{
   cal:el=>{ const n=+el.dataset.d; const b=UI.cal?new Date(UI.cal):new Date(); if(n===0) UI.cal=null; else { b.setDate(1); b.setMonth(b.getMonth()+n); UI.cal=b.toISOString(); } render(); },
   exportCsv:()=>download(`JBE-orders-${today()}.csv`, csv(exportRows())),
   exportXls:()=>{ if(!window.XLSX) return toast('Excel library not loaded','err'); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(exportRows()),'Orders'); const out=XLSX.write(wb,{bookType:'xlsx',type:'array'}); download(`JBE-orders-${today()}.xlsx`, new Blob([out])); },
-  exportReport:()=>download(`JBE-report-${today()}.csv`, csv([['Reference','Customer','Category','Rep','Status','Created','Required','Completed','On time','Approved value'],...S.orders.map(o=>[o.ref,o.customer.name,o.categories.join('; '),userName(o.repId),STATUSES[o.status][0],o.createdAt.slice(0,10),o.info.requiredDate,(o.completedAt||'').slice(0,10),o.completedAt?((o.completedAt.slice(0,10)<=o.info.requiredDate)?'Yes':'No'):'',approvedQuote(o)?quoteTotals(approvedQuote(o)).total.toFixed(2):''])])),
+  exportReport:()=>download(`JBE-report-${today()}.csv`, csv([['Reference','Customer','Category','Rep','Status','Created','Required','Completed','On time','Approved value'],...S.orders.map(o=>[o.ref,o.customer.name,o.categories.join('; '),repName(o),STATUSES[o.status][0],o.createdAt.slice(0,10),o.info.requiredDate,(o.completedAt||'').slice(0,10),o.completedAt?((o.completedAt.slice(0,10)<=o.info.requiredDate)?'Yes':'No'):'',approvedQuote(o)?quoteTotals(approvedQuote(o)).total.toFixed(2):''])])),
   exportJson:()=>download(`JBE-portal-export-${today()}.json`, JSON.stringify({...S,session:undefined},null,2)),
   readAll:()=>{ myNotifs().forEach(n=>{ if(!n.read.includes(me().id)) n.read.push(me().id); }); save(); render(); },
   ntab:el=>{ UI.notifTab=el.dataset.t; render(); },
@@ -1819,8 +1825,12 @@ Object.assign(A,{
   /* ---- order ---- */
   mvGo:()=>{ const to=document.getElementById('mvSel').value; if(!to) return; const r=setStatus(cur(),to); if(!r.ok) return blockers(r.errors); autoAdvance(cur()); save(); render(); toast('Status updated to '+STATUSES[cur().status][0]); },
   startReview:()=>{ const r=setStatus(cur(),'under_review','Review started'); if(!r.ok) return blockers(r.errors); render(); },
-  requestInfo:()=>{ const o=cur(),t=val('infoTxt'); if(!t) return toast('Describe the missing information','err'); o.infoRequests.push({id:uid(),text:t,by:me().name,at:now(),resolved:false}); log(o,'Additional information requested: '+t); notify(['sales'],o,`${o.ref}: more information needed — ${t}`); email(o,S.users.find(u=>u.id===o.repId)?.email,'info_required',`Additional information required — ${o.ref}`,t); save(); render(); toast('Request sent to the sales representative'); },
+  requestInfo:()=>{ const o=cur(),t=val('infoTxt'); if(!t) return toast('Describe the missing information','err'); o.infoRequests.push({id:uid(),text:t,by:me().name,at:now(),resolved:false}); log(o,'Additional information requested: '+t); notify(['sales'],o,`${o.ref}: more information needed — ${t}`); email(o,repEmail(o),'info_required',`Additional information required — ${o.ref}`,t); save(); render(); toast('Request sent to the sales representative'); },
   resolveInfo:el=>{ const o=cur(); const r=o.infoRequests.find(x=>x.id===el.dataset.id); r.resolved=true; log(o,'Information request resolved: '+r.text); save(); render(); },
+  delOrder:el=>{ if(!can('delete')) return toast('Only administrators can delete orders','err'); const o=orderById(el?.dataset?.id)||cur(); if(!o) return;
+    if(!confirm(`Delete ${o.ref} — ${o.customer.name}?\n\nThis permanently removes the order, its quotes, artwork, sign-off, payments, links and emails. It cannot be undone.`)) return;
+    S.orders=S.orders.filter(x=>x.id!==o.id); S.tokens=S.tokens.filter(t=>t.orderId!==o.id); S.notifications=S.notifications.filter(n=>n.orderId!==o.id); S.emails=S.emails.filter(e=>e.orderId!==o.id);
+    UI.orderId=null; if(UI.view==='order') UI.view='orders'; save(); render(); toast(o.ref+' deleted'); },
   archive:()=>{ const o=cur(); o.archived=!o.archived; log(o,o.archived?'Order archived':'Order restored'); save(); render(); },
   editSpec:el=>{ UI.editSpec=el.dataset.id; UI.specBefore=specHash(cur()); render(); },
   doneSpec:()=>{ UI.editSpec=null; invalidateIfChanged(cur(),UI.specBefore); render(); },
@@ -1839,7 +1849,7 @@ Object.assign(A,{
     const r=setStatus(o,'awaiting_artwork',`${dr.length} mock-up(s) sent to the client for approval`,{system:true,by:me().name}); if(!r.ok) return blockers(r.errors);
     const t=issueToken(o,'artwork');
     email(o,o.customer.email,'artwork_ready',`Your artwork is ready for approval — ${o.ref}`,'Please review your artwork proof and either approve it or tell us what to change, using the secure link below'); S.emails[0].token=t.token;
-    const rep=S.users.find(u=>u.id===o.repId)||(o.submittedBy?.email?{email:o.submittedBy.email}:null); if(rep){ email(o,rep.email,'artwork_ready',`Copy: artwork sent to ${o.customer.name} — ${o.ref}`,o.customer.email?'Production has sent the artwork proof to your client. You can share or download it from the order':'The artwork proof is ready. Please share the secure link below with your client so they can approve it or request changes'); S.emails[0].token=t.token; }
+    const rep=repEmail(o)?{email:repEmail(o)}:null; if(rep){ email(o,rep.email,'artwork_ready',`Copy: artwork sent to ${o.customer.name} — ${o.ref}`,o.customer.email?'Production has sent the artwork proof to your client. You can share or download it from the order':'The artwork proof is ready. Please share the secure link below with your client so they can approve it or request changes'); S.emails[0].token=t.token; }
     notify(['sales'],o,`${o.ref}: artwork sent to ${o.customer.name} for approval`); notify(['production','admin','artwork'],o,`${o.ref}: artwork sent to ${o.customer.name} for approval`);
     save(); render(); toast(o.customer.email?'Artwork emailed to the client for approval (preview: logged, not sent).':'Artwork link ready — sales rep notified to share it with the client (preview: logged, not sent).'); },
   newQuote:()=>{ const o=cur(); const st=S.settings; o.quotes.push({id:uid(),ref:nextRef('QT'),version:1,items:o.products.map(p=>({id:uid(),productId:p.id,desc:prodName(p),code:p.spec.code||'',qty:prodQty(p),unit:0,brand:0})),setup:0,delivery:0,discountPct:0,vatRate:st.vat,depositPct:st.depositPct,terms:st.terms,payTerms:`${st.depositPct}% deposit on approval, balance on delivery`,expiry:addDays(today(),st.quoteDays),lead:`${Math.max(...o.categories.map(c=>st.leadTimes[c]))} working days from sign-off`,status:'draft',createdBy:me().name});
@@ -1869,7 +1879,7 @@ Object.assign(A,{
   tryRelease:()=>{ const r=setStatus(cur(),'ready_for_production'); if(!r.ok) return blockers(r.errors,'Production cannot be released'); autoAdvance(cur()); save(); render(); },
   startProd:()=>{ const o=cur(); const r=setStatus(o,'in_production','Production commenced'); if(!r.ok) return blockers(r.errors); o.products.forEach(p=>{ if(p.status==='pending') p.status='in_production'; }); save(); render(); toast('Production started — customer notified (email logged)'); },
   addProdNote:()=>{ const o=cur(); const t=val('prodNote'); const ph=filesFrom(document.getElementById('prodPhotos')); if(!t&&!ph.length) return; const delay=document.getElementById('prodDelay').checked; (o.prodLog=o.prodLog||[]).unshift({text:(delay?'DELAY: ':'')+t,by:me().name,at:now(),photos:ph}); log(o,'Production update'+(delay?' — delay flagged':''));
-    if(delay){ notify(['sales','admin','management'],o,`${o.ref} production delayed: ${t}`); email(o,o.customer.email,'production_delayed',`Update on your order — ${o.ref}`,t); } save(); render(); },
+    if(delay){ notify(['sales','admin','management'],o,`${o.ref} production delayed: ${t}`); email(o,o.customer.email,'production_delayed',`Update on your order — ${o.ref}`,t); emailRep(o,'production_delayed',`Production update — ${o.ref}`,t); } save(); render(); },
   toQc:()=>{ const r=setStatus(cur(),'quality_control'); if(!r.ok) return blockers(r.errors); render(); },
   submitQc:()=>{ const o=cur(); const checks=[...document.querySelectorAll('.qcck')].map(c=>c.checked); const out=val('qcOut'); if(out==='Passed'&&checks.some(c=>!c)) return blockers(['A “Passed” outcome requires every checklist item to be confirmed.'],'Inspection incomplete');
     o.qc.unshift({id:uid(),at:now(),by:me().name,outcome:out,checks,notes:val('qcNotes'),photos:filesFrom(document.getElementById('qcPhotos'))}); log(o,`Quality control: ${out}`);
@@ -1896,7 +1906,7 @@ Object.assign(A,{
   custAmend:()=>modal('Request artwork amendments',`<label class="f"><span>What should be changed? <span class="req">*</span></span><textarea class="inp" id="amTxt" style="min-height:110px" placeholder="Be as specific as possible — wording, placement, size, colours…"></textarea></label>`,`<button class="btn" data-a="closeModal">Cancel</button><button class="btn pri" data-a="custAmendGo">Send request</button>`),
   custAmendGo:()=>{ const t=S.tokens.find(x=>x.token===UI.cust); const o=orderById(t.orderId); const txt=val('amTxt'); if(!txt) return toast('Describe the changes needed','err'); const by=(o.customer.contact)+' (customer)';
     o.artwork.filter(a=>a.status==='sent').forEach(a=>{ a.status='changes'; a.comments.push({by,text:txt,at:now()}); }); setStatus(o,'changes_requested','Artwork amendments requested: '+txt,{system:true,by});
-    notify(['artwork','sales','admin'],o,`${o.ref}: customer requested artwork changes`); email(o,S.settings.recipients.admin,'artwork_changes',`Artwork changes requested — ${o.ref}`,txt); save(); closeModal(); render(); toast('Your amendment request was sent to JBE Concepts'); },
+    notify(['artwork','sales','admin'],o,`${o.ref}: customer requested artwork changes`); email(o,S.settings.recipients.admin,'artwork_changes',`Artwork changes requested — ${o.ref}`,txt); emailRep(o,'artwork_changes',`Client requested artwork changes — ${o.ref}`,txt); save(); closeModal(); render(); toast('Your amendment request was sent to JBE Concepts'); },
   custSign:async()=>{ const t=S.tokens.find(x=>x.token===UI.cust); if(!tokenValid(t)) return render(); const o=orderById(t.orderId);
     const checks=[...document.querySelectorAll('.ackc')].filter(c=>c.checked).length; const name=val('sName'),co=val('sCo'),pos=val('sPos'); const c=document.querySelector('canvas[data-sig]'); const typed=val('sTyped'); const mode=UI.sigMode||'draw';
     const e=[]; if(checks<8) e.push(`All 8 confirmations are required (${checks} ticked)`); if(!name) e.push('Full name'); if(!co) e.push('Company name'); if(!pos) e.push('Position or designation'); if(mode==='draw'&&!c._dirty) e.push('Draw your signature or switch to a typed signature'); if(mode==='type'&&!typed) e.push('Type your signature');
@@ -1907,7 +1917,7 @@ Object.assign(A,{
     setStatus(o,'awaiting_payment','Customer signed production acknowledgement',{system:true,by});
     o.documents=(o.documents||[]); o.documents.push({name:`${o.ref}-signed-acknowledgement.pdf`,at:now(),kind:'signoff'});
     email(o,o.customer.email,'signoff_completed',`Signed production acknowledgement — ${o.ref}`,'Thank you for approving production. Your signed acknowledgement (PDF) is attached for your records');
-    { const rm=o.repId?S.users.find(u=>u.id===o.repId)?.email:o.submittedBy?.type==='rep'?o.submittedBy.email:null; if(rm) email(o,rm,'signoff_completed',`Sign-off signed — ${o.customer.name} (${o.ref})`,`${name} signed the production sign-off sheet. Download the signed copy from the order link you shared.`); }
+    { const rm=repEmail(o); if(rm) email(o,rm,'signoff_completed',`Sign-off signed — ${o.customer.name} (${o.ref})`,`${name} signed the production sign-off sheet. Download the signed copy from the order link you shared.`); }
     email(o,S.settings.recipients.admin,'signoff_completed',`Production sign-off completed — ${o.ref}`,`${name} (${pos}, ${co}) signed the production acknowledgement`);
     if(!o.payment.clearedBy&&q) email(o,o.customer.email,'deposit_required',`Deposit required — ${o.ref}`,`A deposit of ${ZAR(quoteTotals(q).deposit)} is required before production can begin`);
     notify(['admin','sales','accounts','production','artwork'],o,`${o.ref}: SIGN-OFF SHEET SIGNED by ${name} — awaiting financial clearance`); autoAdvance(o,'System'); save(); render(); window.scrollTo(0,0); }
@@ -2151,13 +2161,13 @@ Object.assign(A,{
     if(ch){ const txt=val('awNotes'); sent.forEach(a=>{ a.status='changes'; a.comments.push({by,text:txt,at:now()}); });
       setStatus(o,'changes_requested','Client requested artwork changes: '+txt,{system:true,by});
       notify(['production','artwork','admin','sales'],o,`${o.ref}: CLIENT REQUESTED ARTWORK CHANGES — “${txt.slice(0,80)}”`);
-      email(o,S.settings.recipients.admin,'artwork_changes',`Artwork changes requested — ${o.ref}`,`${name}: ${txt}`);
+      email(o,S.settings.recipients.admin,'artwork_changes',`Artwork changes requested — ${o.ref}`,`${name}: ${txt}`); emailRep(o,'artwork_changes',`Client requested artwork changes — ${o.ref}`,txt);
       t.revoked=now(); save(); UI.awc=null; render(); window.scrollTo(0,0); toast('Your change request was sent to production'); return; }
     sent.forEach(a=>{ a.status='approved'; a.approvedAt=now(); a.approvedBy=name; });
     const r=setStatus(o,'awaiting_signoff','Client approved the artwork',{system:true,by}); if(!r.ok) return blockers(r.errors);
     const st=issueToken(o,'signoff',30);
     email(o,o.customer.email,'signoff_request',`Production sign-off sheet — ${o.ref}`,'Thank you for approving your artwork. Please complete and sign the production sign-off sheet using the secure link below'); S.emails[0].token=st.token;
-    const rm=o.repId?S.users.find(u=>u.id===o.repId)?.email:o.submittedBy?.type==='rep'?o.submittedBy.email:null; if(rm){ email(o,rm,'signoff_request',`Artwork approved — sign-off sheet ready for ${o.customer.name} (${o.ref})`,'The client approved the artwork. The sign-off sheet is ready to share or download from the order'); S.emails[0].token=st.token; }
+    const rm=repEmail(o); if(rm){ email(o,rm,'signoff_request',`Artwork approved — sign-off sheet ready for ${o.customer.name} (${o.ref})`,'The client approved the artwork. The sign-off sheet is ready to share or download from the order'); S.emails[0].token=st.token; }
     notify(['production','artwork','admin','sales'],o,`${o.ref}: CLIENT APPROVED ARTWORK — sign-off sheet issued`);
     save(); render(); window.scrollTo(0,0); toast('Artwork approved. Your sign-off sheet is ready.');
   },
